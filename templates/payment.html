@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Manual Payment{% endblock %}
+{% block content %}
+<h1>Order received</h1>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <section class="panel">
+      <h2 class="h4 mb-4">Order details</h2>
+      <p>Tracking code<br><strong class="font-monospace user-select-all">{{ order.tracking_code }}</strong></p>
+      <p class="text-secondary small">Keep this code private. Anyone with it can view this order’s items and status.</p>
+      <div class="d-flex justify-content-between align-items-center border-top py-3">Payment {{ status(order.payment_status) }}</div>
+      <p class="d-flex justify-content-between gap-2 flex-wrap">Total payable <strong>{{ order.total_amount|npr }}</strong></p>
+      <form action="{{ url_for('shop.track') }}" method="post">
+        {{ csrf() }}
+        <input type="hidden" name="tracking_code" value="{{ order.tracking_code }}">
+        <button class="btn btn-primary w-100">Track Order {{ arrow() }}</button>
+      </form>
+      <a class="d-block mt-3 text-center" href="{{ url_for('shop.history') }}">My orders &amp; recovery file</a>
+    </section>
+  </div>
+  <div class="col-lg-7">
+    <section class="panel">
+      <h2 class="h4 mb-3">Manual QR payment</h2>
+      {% if order.purchase_status == 'Cancelled' or order.payment_status == 'Verified' %}
+        <p class="mb-0">This order is {{ 'cancelled' if order.purchase_status == 'Cancelled' else 'paid' }}. No payment is required.</p>
+      {% else %}
+        {% if config.DEMO_QR %}
+          <p class="alert alert-warning small">Demo QR placeholder. Do not send money or real payment details.</p>
+        {% endif %}
+        <div class="d-flex flex-column flex-md-row gap-3 align-items-center">
+          <img class="qr" src="{{ url_for('static', filename='images/payment-qr.png') }}"
+               alt="{{ 'Demo only, no scannable QR' if config.DEMO_QR else 'Merchant payment QR code' }}">
+          <ol class="small mb-0 ps-3">
+            <li>Scan the displayed QR code.</li>
+            <li>Pay the exact order amount of {{ order.total_amount|npr }}.</li>
+            <li>Send your payment screenshot with the name on your order via Instagram or LinkedIn.</li>
+            <li>Wait for manual payment verification.</li>
+            <li>Use your tracking code to check your order.</li>
+          </ol>
+        </div>
+        {{ socials() }}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

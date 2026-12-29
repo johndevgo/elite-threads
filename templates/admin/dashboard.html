@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-5">
+  {% for label, value in [('Total products', counts.products), ('Total orders', counts.orders),
+      ('Pending payments', counts.pending), ('Verified payments', counts.verified),
+      ('Active deliveries', counts.active), ('Delivered orders', counts.delivered)] %}
+    <div class="col"><div class="panel h-100 p-3"><span class="small">{{ label }}</span><div class="h2 mb-0 mt-2">{{ value }}</div></div></div>
+  {% endfor %}
+</div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h3 mb-0">Recent orders</h2>
+  <a href="{{ url_for('admin.orders') }}">All orders {{ arrow() }}</a>
+</div>
+<div class="table-responsive">
+  <table class="table align-middle text-nowrap">
+    <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Purchase</th><th>Delivery</th><th>Date (NPT)</th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+        <tr>
+          <td>{{ o.tracking_code }}</td><td>{{ o.customer_name }}</td><td>{{ o.total_amount|npr }}</td>
+          <td>{{ status(o.payment_status) }}</td><td>{{ status(o.purchase_status) }}</td>
+          <td>{{ status(o.delivery_status) }}</td><td>{{ o.created_at|nepal_time }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7">No orders yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

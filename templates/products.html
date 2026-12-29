@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<h1>Shop the Collection</h1>
+<div class="d-flex flex-wrap gap-2 mb-4 pb-2" aria-label="Filter by category">
+  {% for name in [''] + categories|list %}
+    <a class="btn btn-sm {{ 'btn-primary' if name == category else 'btn-outline-primary' }}"
+       href="{{ url_for('shop.products', category=name) }}">{{ name or 'All' }}</a>
+  {% endfor %}
+</div>
+{{ product_grid(products) }}
+{% endblock %}

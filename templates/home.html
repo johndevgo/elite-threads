@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block hero %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-copy">
+      <div class="eyebrow">
+        <svg width="46" height="14" viewBox="0 0 46 14" aria-hidden="true" fill="currentColor">
+          <path d="M0 6.5h28v1H0zm28 .5 7-7 7 7-7 7zm3 0 4 4 4-4-4-4zm2 0 2-2 2 2-2 2zm9 0 2-2 2 2-2 2Z" fill-rule="evenodd"/>
+        </svg>
+        Traditional Nepali Wear
+      </div>
+      <h1>Heritage in<br>Every <em>Thread</em></h1>
+      <p>Discover authentic Nepali clothing for festivals, weddings, and everyday moments.</p>
+      <a class="btn btn-primary" href="{{ url_for('shop.products') }}">Shop Now {{ arrow() }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Featured Collection</h2>
+  <a class="view-all" href="{{ url_for('shop.products') }}">View All {{ arrow() }}</a>
+</div>
+{{ product_grid(products) }}
+{% endblock %}

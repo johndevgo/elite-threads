@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart{% endblock %}
+{% block content %}
+<h1>Your Cart</h1>
+{% if items %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% for item in items %}
+        <div class="d-flex gap-3 border-bottom pb-3 mb-3">
+          <img class="thumb" src="{{ url_for('static', filename='images/products/' ~ item.image) }}" alt="{{ item.name }}">
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between flex-wrap column-gap-2">
+              <h3>{{ item.name }}</h3><strong>{{ item.subtotal|npr }}</strong>
+            </div>
+            <div class="text-secondary small">{{ item.price|npr }} each</div>
+            {% if not item.available %}
+              <div class="text-danger small">{{ 'Only ' ~ item.stock ~ ' in stock.' if item.is_active else 'This product is inactive.' }} Update or remove this item.</div>
+            {% endif %}
+            <form class="d-flex align-items-center gap-2 flex-wrap mt-2" method="post" action="{{ url_for('shop.update_cart', product_id=item.id) }}">
+              {{ csrf() }}
+              <button name="quantity" value="{{ [item.quantity - 1, item.stock]|min }}" class="btn btn-sm btn-outline-primary"
+                      aria-label="Decrease {{ item.name }} quantity" {% if item.quantity == 1 or not item.stock or not item.is_active %}disabled{% endif %}>−</button>
+              <span class="px-1">{{ item.quantity }}</span>
+              <button name="quantity" value="{{ item.quantity + 1 }}" class="btn btn-sm btn-outline-primary"
+                      aria-label="Increase {{ item.name }} quantity" {% if item.quantity >= item.stock or not item.is_active %}disabled{% endif %}>+</button>
+              <button name="action" value="remove" class="btn btn-link btn-sm">Remove</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="col-lg-4">
+      <section class="panel">
+        <h2 class="h4">Order summary</h2>
+        <p class="d-flex justify-content-between mt-3">Subtotal <span>{{ total|npr }}</span></p>
+        <strong class="d-flex justify-content-between border-top pt-3 mb-4">Total <span>{{ total|npr }}</span></strong>
+        <a class="btn btn-primary w-100" href="{{ url_for('shop.checkout') }}">Proceed to Checkout {{ arrow() }}</a>
+      </section>
+    </div>
+  </div>
+{% else %}
+  <p>Your cart is empty.</p>
+{% endif %}
+<div class="d-flex flex-wrap gap-3 mt-3">
+  <a href="{{ url_for('shop.products') }}">Continue shopping</a>
+  <a href="{{ url_for('shop.history') }}">{{ 'Save a recovery file for this cart' if items else 'Restore a saved cart' }}</a>
+</div>
+{% endblock %}

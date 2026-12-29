@@ -1,0 +1,151 @@
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{%- endmacro %}
+
+{% macro bag() -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/>
+</svg>
+{%- endmacro %}
+
+{% macro arrow() -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
+{%- endmacro %}
+
+{% macro status(value) %}
+<span class="status {{ value|lower|replace(' ', '-') }}">{{ value }}</span>
+{% endmacro %}
+
+{% macro socials() %}
+<div class="social-links">
+  {% for name, link in config.SOCIAL_LINKS.items() %}
+    <a href="{{ link }}" target="_blank" rel="noopener noreferrer">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        {% if name == 'Instagram' %}
+          <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        {% else %}
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M7.5 10v7m4-7v7m0-4a3 3 0 0 1 6 0v4" stroke-width="2.2"/>
+          <circle cx="7.5" cy="7" r="1.2" fill="currentColor" stroke="none"/>
+        {% endif %}
+      </svg>{{ name }}
+    </a>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro product_grid(products) %}
+<div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4 gy-md-5">
+  {% for p in products %}
+    <div class="col">
+      <article class="product h-100 d-flex flex-column">
+        <img class="product-photo" src="{{ url_for('static', filename='images/products/' ~ p.image) }}" alt="{{ p.name }}">
+        <div class="small text-secondary mt-3">{{ p.category }}</div>
+        <h3 class="mt-1 mb-2">{{ p.name }}</h3>
+        <p class="small text-secondary mb-2">{{ p.description }}</p>
+        <div class="d-flex align-items-center flex-wrap justify-content-between gap-1 mt-auto mb-3">
+          <strong>{{ p.price|npr }}</strong>
+          <small>{{ p.stock ~ ' in stock' if p.stock else 'Sold out' }}</small>
+        </div>
+        <form method="post" action="{{ url_for('shop.add', product_id=p.id) }}">
+          {{ csrf() }}
+          <button class="btn btn-outline-primary w-100" {% if not p.stock %}disabled{% endif %}>
+            {{ bag() }} Add to Cart
+          </button>
+        </form>
+      </article>
+    </div>
+  {% else %}
+    <p class="col-12">No products available in this category.</p>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Traditional Nepali Clothing{% endblock %} | Elite Threads</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+{% set is_admin = request.blueprint == 'admin' and session.admin_id %}
+{% macro brand() %}
+    <a class="brand" href="{{ url_for('shop.home') }}">
+      <svg viewBox="0 0 50 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round">
+        <path d="M25 40Q7 24 25 3q18 21 0 37Zm0 0Q10 38 8 13q14 5 17 27Zm0 0q15-2 17-27-14 5-17 27Z"/>
+        <path d="M25 40Q6 43 1 24q16 1 24 16Zm0 0q19 3 24-16-16 1-24 16Z"/>
+        <path fill="#b28b49" stroke="none" d="m25 15 3 7-3 7-3-7Zm0 26 3 3-3 3-3-3Z"/>
+      </svg>
+      Elite Threads
+    </a>
+{% endmacro %}
+<header>
+  <div class="container site-bar">
+    {{ brand() }}
+    <nav aria-label="Main">
+      {% if is_admin %}
+        {% set links = [('admin.dashboard','Dashboard'), ('admin.products','Products'), ('admin.orders','Orders')] %}
+      {% else %}
+        {% set links = [('shop.home','Home'), ('shop.products','Shop'), ('shop.track','Track Order'), ('shop.history','My Orders')] %}
+      {% endif %}
+      {% for endpoint, label in links %}
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% if is_admin %}
+      <form action="{{ url_for('admin.logout') }}" method="post">{{ csrf() }}<button class="btn btn-sm btn-outline-primary">Sign out</button></form>
+    {% else %}
+      <a class="cart-link" href="{{ url_for('shop.cart') }}">{{ bag() }} Cart <span>{{ cart_count }}</span></a>
+    {% endif %}
+  </div>
+</header>
+<main class="flex-grow-1">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="container mt-3"><div role="alert" class="alert alert-{{ category }}">{{ message }}</div></div>
+  {% endfor %}
+  {% block hero %}{% endblock %}
+  <div class="container page">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-main">
+      <div>
+        {{ brand() }}
+        <a class="footer-email" href="mailto:{{ config.CONTACT_EMAIL }}">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>
+          </svg>{{ config.CONTACT_EMAIL }}
+        </a>
+        {{ socials() }}
+      </div>
+      <div class="footer-links">
+        <h2>Explore</h2>
+        <a href="{{ url_for('shop.products') }}">Shop collection</a>
+        <a href="{{ url_for('shop.cart') }}">Shopping cart</a>
+        <a href="{{ url_for('shop.track') }}">Track order</a>
+        <a href="{{ url_for('shop.history') }}">My orders</a>
+      </div>
+      <div>
+        <h2>Our team</h2>
+        <dl class="team">
+          <dt>Rohan Neure</dt><dd>Principal Engineer &amp; Growth Marketer</dd>
+          <dt>Shrayana Basi</dt><dd>Project Manager &amp; Senior Developer</dd>
+          <dt>Vawana Ayer</dt><dd>Project Manager &amp; Senior Developer</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="footer-end">
+      <span>© Elite Threads</span>
+      <span>BSc CSIT &nbsp;·&nbsp; 6th Semester E-Commerce</span>
+      <a href="{{ url_for('admin.dashboard') }}">Admin panel {{ arrow() }}</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

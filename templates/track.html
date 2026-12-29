@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Track Order{% endblock %}
+{% block content %}
+{% if not order %}
+  <section class="panel narrow mx-auto">
+    <h1>Track Order</h1>
+    <p class="text-secondary">Enter the code from your payment page to see your order and delivery status.</p>
+    <form method="post">
+      {{ csrf() }}
+      <label class="form-label" for="tracking_code">Tracking code</label>
+      <input class="form-control mb-4" name="tracking_code" id="tracking_code" placeholder="ET-…" autocomplete="off" spellcheck="false" required maxlength="40">
+      <button class="btn btn-primary w-100">Track Order {{ arrow() }}</button>
+    </form>
+  </section>
+{% else %}
+  <div class="mx-auto tracking">
+    <h1 class="mb-2">Order details</h1>
+    <div class="font-monospace user-select-all">{{ order.tracking_code }}</div>
+    <p class="text-secondary">Placed on {{ order.created_at|nepal_time }} NPT</p>
+    <section class="panel mb-4">
+      <div class="d-flex justify-content-between flex-wrap gap-3">
+        <div>Payment {{ status(order.payment_status) }}</div>
+        <div>Purchase {{ status(order.purchase_status) }}</div>
+        <div>Delivery {{ status(order.delivery_status) }}</div>
+      </div>
+      {% if order.purchase_status == 'Cancelled' %}
+        <p class="mt-4 mb-0">This order has been cancelled.</p>
+      {% else %}
+        <ol class="tracker list-unstyled mt-4 mb-0" aria-label="Delivery progress">
+          {% for stage in stages %}
+            <li class="{{ 'reached' if loop.index0 <= stages.index(order.delivery_status) }}"
+                {% if stage == order.delivery_status %}aria-current="step"{% endif %}>{{ stage }}</li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <h2 class="h4 mb-3">Purchased products</h2>
+      {% for item in items %}
+        <p class="d-flex justify-content-between gap-2"><span>{{ item.product_name }} × {{ item.quantity }}</span> <span class="text-nowrap">{{ item.subtotal|npr }}</span></p>
+      {% endfor %}
+      <strong class="d-flex justify-content-between border-top pt-3">Total <span>{{ order.total_amount|npr }}</span></strong>
+    </section>
+    <a class="d-inline-block mt-4" href="{{ url_for('shop.track') }}">Track another order</a>
+  </div>
+{% endif %}
+{% endblock %}

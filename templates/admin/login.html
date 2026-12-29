@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+<section class="panel narrow mx-auto">
+  <h1>Admin Login</h1>
+  <form method="post">
+    {{ csrf() }}
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control mb-3" id="username" name="username" autocomplete="username" required>
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control mb-4" type="password" id="password" name="password" autocomplete="current-password" required>
+    <button class="btn btn-primary w-100">Sign in</button>
+  </form>
+</section>
+{% endblock %}

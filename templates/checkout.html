@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<form method="post" class="row g-4">
+  {{ csrf() }}
+  <div class="col-lg-7">
+    <section class="panel">
+      <h2 class="h4 mb-3">Delivery details</h2>
+      <div class="row g-3">
+        {% for name, label, type, length, autocomplete in [
+            ('customer_name', 'Full name', 'text', 100, 'name'),
+            ('phone', 'Phone number', 'tel', 24, 'tel'),
+            ('email', 'Email address (optional)', 'email', 254, 'email'),
+            ('city', 'City', 'text', 80, 'address-level2'),
+            ('address', 'Delivery address', 'text', 250, 'street-address')] %}
+          <div class="{{ 'col-12' if name == 'address' else 'col-md-6' }}">
+            <label class="form-label" for="{{ name }}">{{ label }}</label>
+            <input class="form-control" name="{{ name }}" id="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}"
+                   maxlength="{{ length }}" value="{{ request.form.get(name, '') }}" {% if name != 'email' %}required{% endif %}>
+          </div>
+        {% endfor %}
+        <div class="col-12">
+          <label class="form-label" for="notes">Delivery notes (optional)</label>
+          <textarea class="form-control" name="notes" id="notes" rows="3" maxlength="500">{{ request.form.get('notes', '') }}</textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="panel">
+      <h2 class="h4 mb-4">Order summary</h2>
+      {% for item in items %}
+        <p class="d-flex justify-content-between gap-2">
+          <span>{{ item.name }} × {{ item.quantity }}</span><span class="text-nowrap">{{ item.subtotal|npr }}</span>
+        </p>
+      {% endfor %}
+      <strong class="d-flex justify-content-between border-top pt-3">Total <span>{{ total|npr }}</span></strong>
+      <p class="small text-secondary my-3">You’ll see manual QR payment instructions and your private tracking code after placing the order.</p>
+      <button class="btn btn-primary w-100">Place Order {{ arrow() }}</button>
+      <a class="d-block text-center mt-3" href="{{ url_for('shop.cart') }}">Return to cart</a>
+    </section>
+  </div>
+</form>
+{% endblock %}

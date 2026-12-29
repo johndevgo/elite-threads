@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Manage Orders{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+<form class="row g-2 align-items-end mb-4" method="get">
+  {% for key, options in choices.items() %}
+    <div class="col-sm">
+      <label for="{{ key }}" class="form-label">{{ key|title }}</label>
+      <select class="form-select" name="{{ key }}" id="{{ key }}">
+        <option value="">All</option>
+        {% for option in options %}<option {% if option == filters.get(key) %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select>
+    </div>
+  {% endfor %}
+  <div class="col-sm-auto">
+    <button class="btn btn-outline-primary">Filter</button>
+    <a class="btn btn-link" href="{{ url_for('admin.orders') }}">Clear</a>
+  </div>
+</form>
+<p class="text-secondary small">Check payment before confirming. Confirmation deducts stock. Delivery completes the order. Cancellation restores stock before delivery.</p>
+<div class="table-responsive">
+  <table class="table align-middle orders">
+    <thead><tr><th>Order</th><th>Customer &amp; delivery</th><th>Items &amp; total</th><th>Payment</th><th>Purchase</th><th>Delivery</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      {% set final = o.purchase_status in ('Completed', 'Cancelled') %}
+      <tr>
+        <td><strong class="small">{{ o.tracking_code }}</strong><br>{{ o.created_at|nepal_time }} NPT</td>
+        <td>
+          <strong>{{ o.customer_name }}</strong><br>{{ o.phone }}<br>{{ o.address }}, {{ o.city }}
+          {% if o.email %}<br>{{ o.email }}{% endif %}
+          {% if o.notes %}<br><strong>Notes</strong> {{ o.notes }}{% endif %}
+        </td>
+        <td>
+          {% for item in items[o.id] %}{{ item.product_name }} × {{ item.quantity }}<br>{% endfor %}
+          <strong>{{ o.total_amount|npr }}</strong>
+        </td>
+        {% for key, options in choices.items() %}
+          <td data-label="{{ key|title }}">
+            {% if final %}
+              {{ status(o[key ~ '_status']) }}
+            {% else %}
+              <select class="form-select form-select-sm" name="{{ key }}_status" form="order-{{ o.id }}" aria-label="{{ key|title }} for {{ o.tracking_code }}">
+                {% for option in options %}
+                  <option {% if option == o[key ~ '_status'] %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+              </select>
+            {% endif %}
+          </td>
+        {% endfor %}
+        <td>
+          {% if final %}Closed{% else %}
+            <form id="order-{{ o.id }}" method="post" action="{{ url_for('admin.update_order', order_id=o.id, **filters) }}">
+              {{ csrf() }}<button class="btn btn-primary btn-sm">Update</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">No matching orders.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
