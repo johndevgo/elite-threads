@@ -12,23 +12,12 @@ from models import admin as accounts
 from models import database
 
 app = Flask(__name__)
-hosted = os.getenv("VERCEL") == "1" or bool(os.getenv("TURSO_DATABASE_URL"))
-if hosted:
-    for name in ("SECRET_KEY", "ADMIN_PASSWORD", "TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"):
-        if not os.getenv(name):
-            raise RuntimeError(f"Set {name} before hosting Elite Threads.")
-    if len(os.environ["ADMIN_PASSWORD"]) < 12 or len(os.environ["SECRET_KEY"]) < 32:
-        raise RuntimeError("Use a strong admin password and a random session key for hosting.")
-
 app.config.update(
     DATABASE=Path(app.root_path) / "database" / "elite_threads.db",
-    TURSO_DATABASE_URL=os.getenv("TURSO_DATABASE_URL"),
-    TURSO_AUTH_TOKEN=os.getenv("TURSO_AUTH_TOKEN"),
     SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
     ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD") or "admin123",  # Local demo only
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=hosted or os.getenv("HTTPS_ONLY") == "1",
     MAX_CONTENT_LENGTH=64 * 1024,
     CONTACT_EMAIL="contact@neurerohan.com.np",
     SOCIAL_LINKS={
@@ -94,4 +83,5 @@ with app.app_context():
     database.init_db()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000)
+    # Reload routes after a Python edit without enabling the interactive debugger.
+    app.run(host="127.0.0.1", port=5000, use_reloader=True, debug=False)

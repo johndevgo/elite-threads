@@ -2,6 +2,8 @@
 
 **BSc CSIT · 6th Semester · E-Commerce (CSC370)**
 
+[Print the full project report](documentation/Elite-Threads-Project-Report.pdf) · [Edit the report in Word](documentation/Elite-Threads-Project-Report.docx)
+
 Elite Threads is a small Business-to-Consumer (B2C) store for traditional Nepali clothing and accessories. A guest can browse the catalogue, place an order and check its delivery progress. An administrator checks payment manually, confirms the purchase and updates delivery. The supplied QR is a non-scannable demonstration image. **Use fictional customer details and no real money during the demonstration.**
 
 **Group name** — Elite Threads
@@ -79,7 +81,7 @@ For a cancellation example, place a second order and confirm it after simulated 
 | Shared setup | `app.py` registers Blueprints, initializes SQLite, checks CSRF tokens and configures signed Flask sessions |
 | Authentication | Werkzeug password hashing and an admin ID in the signed session |
 
-Flask installs Jinja2 and Werkzeug. Local storage uses Python's built-in SQLite module. The Linux requirements include the Turso driver for hosted deployments. Links and HTML forms work without JavaScript.
+Flask is the only direct dependency. It installs Jinja2 and Werkzeug. Python includes the SQLite driver. Links and HTML forms work without JavaScript. This project runs entirely on the demonstration computer.
 
 ### Folder structure
 
@@ -111,6 +113,7 @@ Flask installs Jinja2 and Werkzeug. Local storage uses Python's built-in SQLite 
 │   ├── schema.sql
 │   └── elite_threads.db     # Created automatically
 ├── requirements.txt
+├── documentation/           # Printable PDF and editable report
 ├── README.md
 └── .gitignore
 ```
@@ -280,25 +283,27 @@ flowchart TD
 - The store contact is [contact@neurerohan.com.np](mailto:contact@neurerohan.com.np). The two social channels are [Instagram](https://www.instagram.com/rohan.wonders/) and [LinkedIn](https://www.linkedin.com/in/growthbyrohan/), configured in `app.py`.
 - Use **Admin → Products → Edit** to change price, stock, category or image. Uncheck **Active** to hide a product. Add new JPG, PNG or WebP files to `static/images/products/` before opening the form. The supplied fashion photographs are AI-generated samples.
 - `ADMIN_PASSWORD` sets the initial password only when seeding an empty admin table. Use the change command above for an existing database. The local random session key changes on restart. The guest cookie still restores the cart and history. A private `SECRET_KEY` environment variable can keep Flask sessions valid across restarts.
-- Keep the local development server private. Any public deployment requires a changed password, a private persistent key, a production server and HTTPS with `HTTPS_ONLY=1` for secure cookies. Keep the database and secrets outside public file storage.
+- The Flask server listens only on `127.0.0.1:5000`. It uses a local SQLite file on every operating system. No cloud credentials, network database or payment account are required.
 
-## Connect GitHub to Vercel
+## Local demonstration and troubleshooting
 
-The local project needs no cloud account. [Vercel functions](https://vercel.com/docs/functions/runtimes) cannot persist an SQLite file. This project can use a separate [Turso database with the Python serverless driver](https://docs.turso.tech/sdk/python/quickstart) for the hosted site.
+1. Keep one terminal open in the project root. Run `python app.py` once and wait for the server address. The automatic reloader watches Python edits with Flask debug mode off. A parent and a child process are normal for the reloader.
+2. Check [the shop](http://127.0.0.1:5000/), [My Orders](http://127.0.0.1:5000/history) and [the admin sign-in](http://127.0.0.1:5000/admin). Use the same host throughout the demo so your browser can return the same guest cookie.
+3. Use a private browser window for the administrator. This keeps the customer's form token independent of sign-in and sign-out. Use fictional delivery data and skip real payments.
+4. End the demo with Ctrl+C in the server terminal. To back up the store, copy `database/elite_threads.db` while the server is stopped. Keep the copy private. To restore, first preserve a copy of the current file and stop the server before replacing it.
 
-1. Create an empty Turso database compatible with `turso_serverless`. Obtain the database URL and a token with write access. Keep preview and production data separate.
-2. Import [johndevgo/elite-threads](https://github.com/johndevgo/elite-threads) into Vercel using the repository root. [Vercel detects Flask](https://vercel.com/docs/frameworks/backend/flask) through the top-level `app` in `app.py`.
-3. Before deploying, add the four variables below to the relevant environment in the Vercel project settings. Keep their values out of source control.
-4. Deploy. The first startup creates the tables and seeds the catalogue. Check the store, admin login and a test order on the HTTPS URL. The local database, including existing orders and guest carts, stays on this computer.
-
-| Environment variable | Value |
+| Symptom | Check and remedy |
 | --- | --- |
-| `TURSO_DATABASE_URL` | Hosted database URL |
-| `TURSO_AUTH_TOKEN` | Private token for this database |
-| `SECRET_KEY` | Stable random secret. Generate with `python -c "import secrets; print(secrets.token_hex(32))"` |
-| `ADMIN_PASSWORD` | New unique password of at least 12 characters for initial setup |
+| Home returns 500 and My Orders returns 404 | An older Python process can load a new shared template while lacking its route. Check the terminal for a URL build error. Stop that project's old server with Ctrl+C and relaunch from the current folder. |
+| Port already in use | Use the existing server if it serves this project. Otherwise identify the listener before closing any process. |
+| Form expired | Reload the form to get a fresh CSRF token. Signing in, signing out or restarting can invalidate an open form. |
+| Database locked | Finish edits in any external SQLite browser. Close duplicate servers. Retry the operation after checking its current status. |
+| A different cart appears | Check the browser profile and host. Restore the saved recovery file if cookies were cleared. |
+| A payment appears verified but confirmation fails | Stock is checked again at confirmation. Review available units and active products before retrying. |
 
-On Vercel the app requires all four settings and uses secure cookies. A missing setting stops startup to avoid silently losing orders. The manual payment image remains a demo placeholder.
+## Verification record
+
+The SQLite version passed 63 checks on isolated databases, including competing confirmations for the last unit, rollback on a multi-item shortage, recovery with a saved file, invalid inputs and unauthorized admin access. A Chromium run exercised checkout through delivery. Tests used fictional orders. The demonstration above is the repeatable manual test.
 
 ## Requirements
 

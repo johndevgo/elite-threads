@@ -23,7 +23,7 @@ def login():
     if request.method == "POST":
         account = accounts.find_by_username(request.form.get("username", "").strip())
         password = request.form.get("password", "")
-        local_demo = not current_app.config["TURSO_DATABASE_URL"] and request.remote_addr in ("127.0.0.1", "::1")
+        local_demo = request.remote_addr in ("127.0.0.1", "::1")
         if password == "admin123" and not local_demo:
             flash("The demo password can only be used on this computer.", "danger")
         elif account and check_password_hash(account["password_hash"], password):

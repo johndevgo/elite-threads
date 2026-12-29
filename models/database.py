@@ -8,16 +8,8 @@ from werkzeug.security import generate_password_hash
 
 def get_db():
     if "db" not in g:
-        config = current_app.config
-        if config["TURSO_DATABASE_URL"]:
-            # A Vercel function cannot persist a local SQLite file.
-            import turso_serverless
-
-            g.db = turso_serverless.connect(config["TURSO_DATABASE_URL"], auth_token=config["TURSO_AUTH_TOKEN"])
-            g.db.row_factory = turso_serverless.Row
-        else:
-            g.db = sqlite3.connect(config["DATABASE"])
-            g.db.row_factory = sqlite3.Row
+        g.db = sqlite3.connect(current_app.config["DATABASE"])
+        g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
 
